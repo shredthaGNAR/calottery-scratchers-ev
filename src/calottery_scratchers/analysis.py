@@ -20,12 +20,17 @@ a game's remaining pool is currently better or worse than its lifetime
 average -- e.g. because a disproportionate share of top prizes have already
 been claimed, or the reverse.
 
-We can't observe how many *tickets* (winning or losing) remain in
-circulation directly, so we estimate it from the tier with the largest
-prize count (almost always the lowest-value tier, which is the least noisy
-signal): ``remaining_fraction ~= pending / total`` for that tier, applied to
-the total-tickets estimate from the same tier (``total ~= tier.total_prizes
-* tier.odds``).
+Total tickets printed is ``total_prizes * odds``, taken from the *rarest*
+tier. Published odds are rounded to whole numbers, so on a common tier a true
+"1 in 7.5" shows as "1 in 8" and overstates the print run by almost 7%. On a
+rare tier (1 in millions) the rounding is negligible.
+
+We can't observe how many *tickets* remain in circulation directly, so we
+estimate the fraction left from the tier with the largest prize count (the
+least noisy sample): ``remaining_fraction ~= pending / total``.
+
+Games the lottery has stopped selling are left out of the ranking. Prizes are
+counted at face value: before tax, and with annuities undiscounted.
 
 Limitations (read before use)
 ------------------------------
@@ -69,6 +74,8 @@ class GameStats:
     top_prize_total: int
     top_prize_remaining: int
 
+    win_odds: float | None = None
+
     @property
     def edge_pct(self) -> float:
         return self.remaining_return_pct - self.original_return_pct
@@ -92,7 +99,8 @@ def analyze_game(game: Game) -> GameStats | None:
     if anchor.odds <= 0 or anchor.total_prizes <= 0:
         return None
 
-    total_tickets_est = anchor.total_prizes * anchor.odds
+    rarest = max((t for t in game.tiers if t.total_prizes > 0), key=lambda t: t.odds)
+    total_tickets_est = rarest.total_prizes * rarest.odds
     remaining_fraction_est = anchor.prizes_pending / anchor.total_prizes
     remaining_tickets_est = total_tickets_est * remaining_fraction_est
 
@@ -119,11 +127,13 @@ def analyze_game(game: Game) -> GameStats | None:
         top_prize_value=top_tier.value,
         top_prize_total=top_tier.total_prizes,
         top_prize_remaining=top_tier.prizes_pending,
+        win_odds=game.win_odds,
     )
 
 
 def analyze_games(games: list[Game]) -> list[GameStats]:
-    results = [analyze_game(g) for g in games]
+    """Analyze every game that can still be bought."""
+    results = [analyze_game(g) for g in games if g.on_sale]
     return [r for r in results if r is not None]
 
 

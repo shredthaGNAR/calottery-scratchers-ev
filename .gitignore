@@ -7,4 +7,5 @@ venv/
 data/*.json
 !data/.gitkeep
 report.html
+site/
 .DS_Store

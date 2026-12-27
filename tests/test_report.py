@@ -41,3 +41,16 @@ def test_api_names_are_unescaped_once():
         "prizeTiers": [],
     })
     assert game.name == "LOTERIA™ Grande & More"
+
+
+def test_html_is_mobile_ready_and_links_only_site_paths():
+    game = make_game()
+    game.product_page = "/scratchers/$1/test-1"
+    page = to_html([analyze_game(game)], generated_at="2026-01-01T20:00:00Z")
+    assert 'name="viewport"' in page
+    assert 'href="https://www.calottery.com/scratchers/$1/test-1"' in page
+    assert "Jan 1, 2026, 12:00 PM Pacific" in page
+
+    game.product_page = "javascript:alert(1)"
+    page = to_html([analyze_game(game)], generated_at="2026-01-01T20:00:00Z")
+    assert "javascript:alert" not in page

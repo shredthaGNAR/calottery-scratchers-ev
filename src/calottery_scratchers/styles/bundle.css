@@ -56,3 +56,79 @@
   font-size: 0.8rem;
   color: var(--ink-muted);
 }
+
+/* Summary cards, filters, sorting and the small-screen layout. */
+.sev-report a { color: inherit; }
+.sev-report [hidden] { display: none !important; }
+.sev-updated { color: var(--ink-muted); font-size: 0.85rem; margin: 0 0 var(--space-section); }
+.sev-subtitle { font-size: 1.05rem; margin: var(--space-section) 0 0.5rem; }
+
+.sev-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.sev-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border: var(--border-hairline) solid var(--rule);
+  border-radius: var(--radius-notice);
+  padding: var(--space-notice-y) var(--space-notice-x);
+}
+.sev-card-price { font-size: 0.8rem; color: var(--ink-muted); }
+.sev-card strong { font-size: 1.3rem; }
+.sev-card small { color: var(--ink-muted); }
+
+.sev-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+.sev-controls input,
+.sev-controls select { font: inherit; }
+
+.sev-table th button {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.sev-table th[aria-sort="ascending"] button::after { content: " \25B2"; }
+.sev-table th[aria-sort="descending"] button::after { content: " \25BC"; }
+
+@media (max-width: 760px) {
+  .sev-report { margin: 1rem; }
+  .sev-table thead { display: none; }
+  .sev-table,
+  .sev-table tbody,
+  .sev-table tr { display: block; }
+  .sev-table tr {
+    border: var(--border-hairline) solid var(--rule);
+    border-radius: var(--radius-notice);
+    padding: 0.4rem 0;
+    margin-bottom: 0.6rem;
+  }
+  .sev-table td,
+  .sev-table td:nth-child(2) {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 0;
+    padding: 0.15rem 0.75rem;
+    text-align: right;
+  }
+  .sev-table td::before { content: attr(data-label); color: var(--ink-muted); }
+  .sev-table td:nth-child(1) { display: none; }
+  .sev-table td:nth-child(2) { font-weight: 700; font-size: 1rem; }
+  .sev-table td:nth-child(2)::before { content: none; }
+}

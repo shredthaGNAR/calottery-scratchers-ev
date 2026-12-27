@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from calottery_scratchers.analysis import analyze_game, rank_by_remaining_return
+from calottery_scratchers.analysis import analyze_game, analyze_games, rank_by_remaining_return
 from calottery_scratchers.models import Game, PrizeTier
 
 
@@ -23,7 +23,7 @@ def test_analyze_game_original_ev():
     game = make_simple_game()
     stats = analyze_game(game)
     assert stats is not None
-    # total tickets estimated from anchor tier: 500,000 * 2 = 1,000,000
+    # total tickets estimated from the rarest tier: 10 * 100,000 = 1,000,000
     assert stats.total_tickets_est == 1_000_000
     # original EV = (100*10 + 1*500000) / 1,000,000 = 500010 / 1e6
     assert abs(stats.original_ev - (100 * 10 + 1 * 500000) / 1_000_000) < 1e-9
@@ -71,3 +71,15 @@ def test_rank_by_remaining_return_price_filter():
 def test_analyze_game_returns_none_for_empty_tiers():
     game = Game(game_number=99, name="Empty", price=1.0, tiers=[])
     assert analyze_game(game) is None
+
+
+def test_ticket_estimate_ignores_rounding_on_common_tiers():
+    game = make_simple_game()
+    game.tiers[1].odds = 3.0  # rounded odds on the common tier would say 1.5M
+    assert analyze_game(game).total_tickets_est == 1_000_000
+
+
+def test_ended_games_are_not_ranked():
+    ended = make_simple_game()
+    ended.state = "GamesEnded"
+    assert analyze_games([ended]) == []

@@ -33,6 +33,9 @@ for the full methodology and its assumptions/limitations. Short version:
   positive means the remaining pool is currently richer than the
   game's lifetime average; negative means it's been picked over.
 
+Games no longer on sale are left out, and prizes are counted at face value
+(before tax, annuities undiscounted).
+
 This is informational only. Lottery games have negative expected value
 overall by design — the games with the "best" remaining EV in this
 tool are still, in expectation, a loss. Please play responsibly; if

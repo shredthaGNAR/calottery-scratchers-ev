@@ -6,6 +6,13 @@ import html
 from dataclasses import dataclass, field
 
 
+def _to_float(value: object) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 @dataclass
 class PrizeTier:
     """A single prize level within a scratcher game.
@@ -49,6 +56,12 @@ class Game:
     game_type: str = ""
     product_page: str = ""
     tiers: list[PrizeTier] = field(default_factory=list)
+    state: str = "Active"  # the API uses "GamesEnded" once sales stop
+    win_odds: float | None = None  # "1 in N" chance of winning any prize
+
+    @property
+    def on_sale(self) -> bool:
+        return self.state == "Active"
 
     @classmethod
     def from_api(cls, raw: dict) -> "Game":
@@ -65,4 +78,6 @@ class Game:
             game_type=raw.get("gameType") or "",
             product_page=raw.get("productPage") or "",
             tiers=tiers,
+            state=raw.get("state") or "Active",
+            win_odds=_to_float(raw.get("winningOddsText")),
         )

@@ -26,7 +26,10 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: PYTHONPATH=src pytest -q
 
       - name: Fetch latest public data
         run: PYTHONPATH=src python -m calottery_scratchers --data-dir data fetch
